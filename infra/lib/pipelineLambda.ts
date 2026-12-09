@@ -8,6 +8,7 @@ import type { Construct } from 'constructs';
 import { fileURLToPath } from 'node:url';
 import {
   GRAFANA_OTLP_ENDPOINT,
+  LAMBDA_RUNTIME_STAGE,
   OTEL_LAMBDA_LAYER_ARN,
   otelExporterHeadersParameterName,
 } from './stageConfig.js';
@@ -80,7 +81,7 @@ export class PipelineLambda extends NodejsFunction {
         lambda.LayerVersion.fromLayerVersionArn(scope, `${id}OtelLayer`, OTEL_LAMBDA_LAYER_ARN),
       ],
       environment: {
-        STAGE: stage,
+        STAGE: LAMBDA_RUNTIME_STAGE[stage],
         NODE_OPTIONS: '--enable-source-maps',
         AWS_LAMBDA_EXEC_WRAPPER: '/opt/otel-handler',
         OTEL_SERVICE_NAME: `logistics-copilot-${kebabName}`,

@@ -9,6 +9,16 @@ export const STAGES = ['staging', 'production'] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
+ * The STAGE value a Lambda runs with. The shared runtime config (packages/core/src/config.ts)
+ * accepts only dev, staging and prod, the same values the API uses on Railway; passing the deploy
+ * stage name `production` made every production Lambda fail at cold start.
+ */
+export const LAMBDA_RUNTIME_STAGE: Record<Stage, 'staging' | 'prod'> = {
+  staging: 'staging',
+  production: 'prod',
+};
+
+/**
  * The email processor Lambda's timeout, declared here because the SQS visibility timeout must be
  * derived from it (AWS recommends at least six times the function timeout) and both live in this stack.
  */
