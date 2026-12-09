@@ -253,6 +253,25 @@ describe('LogisticsCopilotStack', () => {
     }
   });
 
+  it(
+    'production Lambdas run with STAGE=prod, the value the shared runtime config accepts',
+    { timeout: 20_000 },
+    () => {
+      const production = synthesize('production');
+      for (const name of [
+        'gmail-push-receiver',
+        'email-processor',
+        'gmail-watch-renewer',
+        'sent-mail-sweeper',
+      ]) {
+        production.hasResourceProperties('AWS::Lambda::Function', {
+          FunctionName: `logistics-copilot-${name}-production`,
+          Environment: { Variables: Match.objectLike({ STAGE: 'prod' }) },
+        });
+      }
+    },
+  );
+
   it('the Grafana credential comes from SSM at deploy time and is never inlined in the template', () => {
     template.hasParameter('*', {
       Type: 'AWS::SSM::Parameter::Value<String>',
