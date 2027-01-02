@@ -32,6 +32,7 @@ import { anyMailSending, mailTextsForSend, rfqProgressLabel } from './rfqSend.js
 import type { RfqMailDraftValues, RfqMailDrafts } from './rfqSend.js';
 import { RfqRecord } from './rfqRecord.js';
 import { RfqSendStatus } from './rfqSendStatus.js';
+import { vendorsQueryKey } from './vendorsQuery.js';
 import {
   EMPTY_RFQ_DETAILS_FORM,
   freightModeTitles,
@@ -125,7 +126,7 @@ export function RfqPanel({
     }
   }, [suggestion.data, prefilled]);
   const vendors = useQuery({
-    queryKey: ['vendors', session.tenantId, session.mailboxId],
+    queryKey: vendorsQueryKey(session),
     queryFn: ({ signal }) => frontendApi.vendors(session, signal),
     enabled: open,
     staleTime: 60_000,

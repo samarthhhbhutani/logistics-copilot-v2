@@ -31,12 +31,14 @@ import {
   signatureImageResponseSchema,
   tenantCreatedResponseSchema,
   threadResponseSchema,
+  vendorResponseSchema,
 } from '@lc/contract';
 import type {
   ClassificationLabel,
   CreateAgentRunRequest,
   CreateMailboxRequest,
   CreateTenantRequest,
+  CreateVendorBody,
   DraftRfqMailsBody,
   GmailLabel,
   SendReplyBody,
@@ -505,6 +507,22 @@ export const frontendApi = {
     requireMatchingSession(await requestJson('/me', sessionResponseSchema, { signal }), session);
     return body;
   },
+  /**
+   * Adds a vendor, with its people or without, to the desk's vendor book. The session is checked
+   * before the write, since the vendor lands in whichever tenant the cookie names, and again
+   * before the response (which carries no tenant) is trusted. Not replayed: a lost response would
+   * otherwise come back as "name taken" for a vendor that was in fact created.
+   */
+  async createVendor(session: SessionResponse, body: CreateVendorBody, signal?: AbortSignal) {
+    requireMatchingSession(await requestJson('/me', sessionResponseSchema, { signal }), session);
+    const vendor = await requestJson('/mailbox/vendors', vendorResponseSchema, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      signal,
+    });
+    requireMatchingSession(await requestJson('/me', sessionResponseSchema, { signal }), session);
+    return vendor;
+  },
   /** One draft mail per vendor category for the corrected details. Nothing is stored or sent. */
   async rfqDrafts(session: SessionResponse, body: DraftRfqMailsBody, signal?: AbortSignal) {
     const drafts = await requestMailJson(
@@ -689,6 +707,10 @@ export function errorMessage(error: unknown): string {
       return 'We could not draft the vendor mails from these details. Adjust them and try again.';
     if (error.code === 'vendor_not_found' || error.code === 'contact_not_found')
       return 'A chosen vendor contact is no longer available. Reload the vendor list and choose again.';
+    if (error.code === 'vendor_name_taken')
+      return 'A vendor with this name already exists. Use the existing entry or choose another name.';
+    if (error.code === 'contact_email_taken')
+      return 'This vendor already has a contact with that email address.';
     if (error.code === 'missing_mail_text')
       return 'A ticked vendor has no mail text for its category. Write the vendor mails first.';
     if (error.code === 'not_inbound') return 'Only incoming mail can be answered here.';

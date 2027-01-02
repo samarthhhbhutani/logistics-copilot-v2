@@ -2,7 +2,16 @@ import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { Archive, FileText, Inbox, LogOut, MessageSquareText, PenLine, Send } from 'lucide-react';
+import {
+  Archive,
+  BookUser,
+  FileText,
+  Inbox,
+  LogOut,
+  MessageSquareText,
+  PenLine,
+  Send,
+} from 'lucide-react';
 import { Brand } from './brand.js';
 import { errorMessage, frontendApi, isUnauthenticated } from './frontendApi.js';
 import type { MailListFilter } from './frontendApi.js';
@@ -83,7 +92,7 @@ export function WorkspaceShell({
   children,
 }: {
   /** Breadcrumb leaf and the sidebar entry marked current. */
-  pageTitle: 'Mailbox' | 'Vendor quotes';
+  pageTitle: 'Mailbox' | 'Vendor quotes' | 'Vendors';
   /** Undefined while the mailbox is still loading. */
   accountAddress: string | undefined;
   sessionError?: string;
@@ -136,6 +145,15 @@ export function WorkspaceShell({
             <FileText size={19} aria-hidden="true" />
             <span>Vendor quotes</span>
             {pageTitle === 'Vendor quotes' && <span className="activeDot" />}
+          </Link>
+          <Link
+            className={`folderButton ${pageTitle === 'Vendors' ? 'active' : ''}`}
+            aria-current={pageTitle === 'Vendors' ? 'page' : undefined}
+            to="/vendors"
+          >
+            <BookUser size={19} aria-hidden="true" />
+            <span>Vendors</span>
+            {pageTitle === 'Vendors' && <span className="activeDot" />}
           </Link>
         </nav>
         <div className="workspaceLabel">Mailbox settings</div>
