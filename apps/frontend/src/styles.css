@@ -1966,3 +1966,107 @@ a.emailRow:focus-visible {
   cursor: default;
   opacity: 0.5;
 }
+
+/* Vendors page */
+.vendorsHeadingActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.addVendorForm {
+  margin-bottom: 20px;
+}
+.vendorContactsFieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.vendorContactsFieldset legend {
+  padding: 0;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+.vendorContactsFieldset > .muted {
+  margin: 0;
+  font-size: 0.87rem;
+}
+.vendorContactRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto;
+  gap: 10px 14px;
+  align-items: end;
+}
+.vendorContactRemove {
+  min-height: 44px;
+}
+.vendorFormProblems {
+  margin: 0;
+  padding-left: 18px;
+}
+.vendorBook {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.vendorGroup h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+.vendorGroup h2 .muted {
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+.vendorCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vendorCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.vendorCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.vendorNotes {
+  margin: 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+.vendorCard > .muted {
+  margin: 0;
+  font-size: 0.87rem;
+}
+.vendorContacts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+.vendorContacts li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+.vendorContacts .archivedContact {
+  color: var(--muted);
+}

@@ -7,6 +7,7 @@ import { errorMessage, frontendApi, isUnauthenticated } from './frontendApi.js';
 import { RfqCustomerMailCard } from './rfqCard.js';
 import { mergeCustomerMailPages } from './rfqList.js';
 import { WorkspaceShell } from './workspaceShell.js';
+import { vendorsQueryKey } from './vendorsQuery.js';
 
 /**
  * Every request for vendor quotes the desk has sent, newest first, one card per customer mail. The
@@ -33,7 +34,7 @@ export function RfqsPage({
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
   const vendors = useQuery({
-    queryKey: ['vendors', session.tenantId, session.mailboxId],
+    queryKey: vendorsQueryKey(session),
     queryFn: ({ signal }) => frontendApi.vendors(session, signal),
     staleTime: 60_000,
   });
