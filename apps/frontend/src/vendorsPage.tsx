@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BookUser, Plus, RefreshCw, TriangleAlert } from 'lucide-react';
+import { BookUser, CircleCheck, Plus, RefreshCw, TriangleAlert } from 'lucide-react';
 import type { SessionResponse, VendorResponse } from '@lc/contract';
 import { AddVendorForm } from './addVendorForm.js';
 import { errorMessage, frontendApi, isUnauthenticated } from './frontendApi.js';
@@ -55,7 +55,7 @@ export function VendorsPage({
       sessionError={sessionError}
       onSignedOut={onSignedOut}
     >
-      <div className="mailHeading">
+      <div className="mailHeading vendorsHeading">
         <div>
           <p className="eyebrow">Your vendor book</p>
           <h1>Vendors</h1>
@@ -92,109 +92,148 @@ export function VendorsPage({
           )}
         </div>
       </div>
-      {adding && (
-        <AddVendorForm
-          session={session}
-          onAdded={(vendor) => {
-            setAdding(false);
-            setLastAdded(vendor.vendorName);
-          }}
-          onCancel={() => setAdding(false)}
-        />
-      )}
-      {lastAdded && !adding && (
-        <p className="formSuccess" role="status">
-          Added {lastAdded}. It can be picked the next time you request vendor quotes.
-        </p>
-      )}
-      {vendors.isError && vendors.data && (
-        <p className="inlineAlert" role="alert">
-          Vendor refresh failed. Showing saved data. {errorMessage(vendors.error)}
-        </p>
-      )}
-      <section className="vendorBook" aria-label="Vendors" aria-busy={vendors.isFetching}>
-        {vendors.isPending ? (
-          <p className="pageStatus" role="status">
-            Loading vendors…
-          </p>
-        ) : vendors.isError && !vendors.data ? (
-          <div className="emptyState">
-            <TriangleAlert size={30} aria-hidden="true" />
-            <h2>Vendors could not be loaded</h2>
-            <p role="alert">{errorMessage(vendors.error)}</p>
-            <button className="button secondary" onClick={() => void vendors.refetch()}>
-              Try again
-            </button>
-          </div>
-        ) : active.length === 0 && archived.length === 0 ? (
-          <div className="emptyState">
-            <BookUser size={34} aria-hidden="true" />
-            <h2>No vendors yet</h2>
-            <p>
-              Add the carriers and customs house agents you ask for rates. Requests for quotes are
-              addressed to their contacts.
-            </p>
-            {!adding && (
-              <button className="button primary" onClick={() => setAdding(true)}>
-                <Plus size={16} aria-hidden="true" />
-                Add vendor
-              </button>
-            )}
-          </div>
-        ) : (
-          <>
-            {VENDOR_CATEGORIES.map((category) => {
-              const inCategory = active.filter((vendor) => vendor.category === category);
-              if (inCategory.length === 0) return null;
-              return (
-                <VendorGroup
-                  key={category}
-                  title={vendorCategoryTitles[category]}
-                  vendors={inCategory}
-                />
-              );
-            })}
-            {archived.length > 0 && <VendorGroup title="Archived" vendors={archived} />}
-          </>
+      <div className="vendorsBody">
+        {adding && (
+          <AddVendorForm
+            session={session}
+            onAdded={(vendor) => {
+              setAdding(false);
+              setLastAdded(vendor.vendorName);
+            }}
+            onCancel={() => setAdding(false)}
+          />
         )}
-      </section>
+        {lastAdded && !adding && (
+          <p className="vendorAddedNotice" role="status">
+            <CircleCheck size={16} aria-hidden="true" />
+            <span>
+              Added {lastAdded}. It can be picked the next time you request vendor quotes.
+            </span>
+          </p>
+        )}
+        {vendors.isError && vendors.data && (
+          <p className="inlineAlert" role="alert">
+            Vendor refresh failed. Showing saved data. {errorMessage(vendors.error)}
+          </p>
+        )}
+        <section className="vendorBook" aria-label="Vendors" aria-busy={vendors.isFetching}>
+          {vendors.isPending ? (
+            <p className="pageStatus" role="status">
+              Loading vendors…
+            </p>
+          ) : vendors.isError && !vendors.data ? (
+            <div className="emptyState">
+              <TriangleAlert size={30} aria-hidden="true" />
+              <h2>Vendors could not be loaded</h2>
+              <p role="alert">{errorMessage(vendors.error)}</p>
+              <button className="button secondary" onClick={() => void vendors.refetch()}>
+                Try again
+              </button>
+            </div>
+          ) : active.length === 0 && archived.length === 0 ? (
+            <div className="emptyState">
+              <BookUser size={34} aria-hidden="true" />
+              <h2>No vendors yet</h2>
+              <p>
+                Add the carriers and customs house agents you ask for rates. Requests for quotes are
+                addressed to their contacts.
+              </p>
+              {!adding && (
+                <button className="button primary" onClick={() => setAdding(true)}>
+                  <Plus size={16} aria-hidden="true" />
+                  Add vendor
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {VENDOR_CATEGORIES.map((category) => {
+                const inCategory = active.filter((vendor) => vendor.category === category);
+                if (inCategory.length === 0) return null;
+                return (
+                  <VendorGroup
+                    key={category}
+                    title={vendorCategoryTitles[category]}
+                    vendors={inCategory}
+                  />
+                );
+              })}
+              {archived.length > 0 && <VendorGroup title="Archived" vendors={archived} />}
+            </>
+          )}
+        </section>
+      </div>
     </WorkspaceShell>
   );
 }
 
 function VendorGroup({ title, vendors }: { title: string; vendors: VendorResponse[] }) {
   return (
-    <div className="vendorGroup">
-      <h2>
-        {title} <span className="muted">{vendors.length}</span>
+    <section className="vendorGroup" aria-label={title}>
+      <h2 className="listHeader">
+        <span>{title}</span>
+        <span>{vendors.length === 1 ? '1 vendor' : `${vendors.length} vendors`}</span>
       </h2>
       <ul className="vendorCards">
         {vendors.map((vendor) => (
-          <li key={vendor.id} className="vendorCard">
-            <div className="vendorCardHeader">
-              <strong>{vendor.vendorName}</strong>
-              <span className="mailLabel">{vendorCategoryTitles[vendor.category]}</span>
-            </div>
-            {vendor.notes && <p className="vendorNotes">{vendor.notes}</p>}
-            {vendor.contacts.length === 0 ? (
-              <p className="muted">
-                No contacts yet, so requests cannot be addressed to this vendor.
-              </p>
-            ) : (
-              <ul className="vendorContacts">
-                {vendor.contacts.map((contact) => (
-                  <li key={contact.id} className={contact.active ? undefined : 'archivedContact'}>
-                    <span>{contact.contactName}</span>
-                    <span className="muted">{contact.emailAddress}</span>
-                    {contact.phoneNumber && <span className="muted">{contact.phoneNumber}</span>}
-                    {!contact.active && <span className="mailLabel">Archived</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
+          <li key={vendor.id}>
+            <VendorCard vendor={vendor} />
           </li>
         ))}
       </ul>
-    </div>
+    </section>
+  );
+}
+
+function VendorCard({ vendor }: { vendor: VendorResponse }) {
+  const activeContacts = vendor.contacts.filter((contact) => contact.active).length;
+  return (
+    <article className="vendorCard" aria-label={vendor.vendorName}>
+      <header className="vendorCardHeader">
+        <span className="senderAvatar" aria-hidden="true">
+          {vendor.vendorName.slice(0, 1).toUpperCase()}
+        </span>
+        <div className="vendorCardIdentity">
+          <strong>{vendor.vendorName}</strong>
+          {vendor.notes && <p className="vendorNotes">{vendor.notes}</p>}
+        </div>
+        <div className="vendorCardFacts">
+          <span className="mailLabel">{vendorCategoryTitles[vendor.category]}</span>
+          {!vendor.active && <span className="mailLabel">Archived</span>}
+          <span className="muted">
+            {activeContacts === 1 ? '1 contact' : `${activeContacts} contacts`}
+          </span>
+        </div>
+      </header>
+      {vendor.contacts.length === 0 ? (
+        <p className="vendorNoContacts muted">
+          No contacts yet, so requests cannot be addressed to this vendor.
+        </p>
+      ) : (
+        <ul className="vendorContacts">
+          {vendor.contacts.map((contact) => (
+            <li
+              key={contact.id}
+              className={contact.active ? 'vendorContact' : 'vendorContact archivedContact'}
+            >
+              <span className="vendorContactName">{contact.contactName}</span>
+              <a className="vendorContactEmail" href={`mailto:${contact.emailAddress}`}>
+                {contact.emailAddress}
+              </a>
+              <span className="vendorContactPhone">
+                {contact.phoneNumber ? (
+                  <a href={`tel:${contact.phoneNumber.replace(/[^+\d]/g, '')}`}>
+                    {contact.phoneNumber}
+                  </a>
+                ) : (
+                  <span className="muted">No phone</span>
+                )}
+                {!contact.active && <span className="mailLabel">Archived</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
   );
 }
